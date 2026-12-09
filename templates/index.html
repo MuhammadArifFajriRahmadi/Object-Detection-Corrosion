@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrosion Detection AI - Deteksi Korosi Cerdas</title>
+    <meta name="description"
+        content="Aplikasi deteksi korosi menggunakan teknologi AI dengan fitur upload gambar dan real-time kamera">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-gradient"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 6v6l4 2" />
+                    </svg>
+                </div>
+                <span class="logo-text">CorroDetect<span class="ai-badge">AI</span></span>
+            </div>
+            <nav class="nav">
+                <a href="#upload" class="nav-link active" data-tab="upload">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    Upload Foto
+                </a>
+                <a href="#realtime" class="nav-link" data-tab="realtime">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    Real-time Kamera
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="pulse"></span>
+                    Powered by YOLOv11
+                </div>
+                <h1 class="hero-title">
+                    Deteksi <span class="gradient-text">Korosi</span> dengan
+                    <span class="gradient-text">Kecerdasan Buatan</span>
+                </h1>
+                <p class="hero-description">
+                    Identifikasi korosi secara instan menggunakan teknologi deep learning terkini.
+                    Upload gambar atau gunakan kamera untuk deteksi real-time.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-value">98%</span>
+                        <span class="stat-label">Akurasi</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">&lt;1s</span>
+                        <span class="stat-label">Waktu Proses</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">24/7</span>
+                        <span class="stat-label">Tersedia</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Upload Tab -->
+            <div id="upload-tab" class="tab-content active">
+                <div class="detection-card">
+                    <div class="card-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <polyline points="21 15 16 10 5 21" />
+                            </svg>
+                            Upload & Deteksi
+                        </h2>
+                        <p>Unggah gambar untuk dianalisis oleh AI kami</p>
+                    </div>
+
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                        <div class="upload-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                        </div>
+                        <h3>Drag & Drop gambar di sini</h3>
+                        <p>atau klik untuk memilih file</p>
+                        <span class="file-types">PNG, JPG, JPEG (Max 10MB)</span>
+                    </div>
+
+                    <div class="preview-container" id="preview-container" style="display: none;">
+                        <div class="image-comparison">
+                            <div class="image-box original">
+                                <span class="image-label">Original</span>
+                                <img id="original-image" src="" alt="Original">
+                            </div>
+                            <div class="image-box result">
+                                <span class="image-label">Hasil Deteksi</span>
+                                <img id="result-image" src="" alt="Result">
+                            </div>
+                        </div>
+
+                        <div class="detection-results" id="detection-results">
+                            <h3>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                                Hasil Analisis
+                            </h3>
+                            <div id="results-content"></div>
+                        </div>
+
+                        <button class="btn btn-secondary" id="reset-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="1 4 1 10 7 10" />
+                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                            </svg>
+                            Upload Gambar Lain
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Tab -->
+            <div id="realtime-tab" class="tab-content">
+                <div class="detection-card">
+                    <div class="card-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="23 7 16 12 23 17 23 7" />
+                                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                            </svg>
+                            Deteksi Real-time
+                        </h2>
+                        <p>Gunakan kamera untuk deteksi korosi secara langsung</p>
+                    </div>
+
+                    <div class="camera-container">
+                        <div class="camera-wrapper">
+                            <div class="camera-placeholder" id="camera-placeholder">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                    <circle cx="12" cy="13" r="4" />
+                                </svg>
+                                <p>Kamera belum aktif</p>
+                            </div>
+                            <img id="camera-feed" src="" alt="Camera Feed" style="display: none;">
+                            <div class="camera-overlay" id="camera-overlay">
+                                <div class="scanning-line"></div>
+                            </div>
+                        </div>
+
+                        <div class="camera-select-container" id="camera-select-container">
+                            <label for="camera-select">Pilih Kamera:</label>
+                            <select id="camera-select" class="camera-select">
+                                <option value="">Memuat kamera...</option>
+                            </select>
+                        </div>
+
+                        <div class="camera-controls">
+                            <button class="btn btn-primary" id="start-camera">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3" />
+                                </svg>
+                                Mulai Kamera
+                            </button>
+                            <button class="btn btn-danger" id="stop-camera" style="display: none;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="6" y="6" width="12" height="12" />
+                                </svg>
+                                Hentikan
+                            </button>
+                            <button class="btn btn-secondary" id="capture-btn" style="display: none;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                Capture & Analisis
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="realtime-results" id="realtime-results" style="display: none;">
+                        <h3>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                <polyline points="22 4 12 14.01 9 11.01" />
+                            </svg>
+                            Hasil Deteksi Real-time
+                        </h3>
+                        <div id="realtime-results-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Menganalisis gambar...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 CorroDetect AI. Powered by YOLOv11 Deep Learning Technology.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
